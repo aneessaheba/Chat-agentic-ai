@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mini Chat – Part 2</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; margin: 20px; }
+#log { border: 1px solid #ccc; padding: 12px; height: 360px; overflow: auto; }
+.msg { margin: 8px 0; }
+.role { font-weight: 600; }
+textarea { width: 100%; height: 90px; }
+button { padding: 8px 12px; }
+</style>
+</head>
+<body>
+<h1>Mini Chat (FastAPI + Gemini)</h1>
+<div>
+<label>User ID <input id="user" value="demo-user" /></label>
+<label style="margin-left:12px;">Session <input id="session" value="default" /></label>
+</div>
+<div id="log"></div>
+<textarea id="input" placeholder="Type a message..."></textarea>
+<div>
+<button id="send">Send</button>
+</div>
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('input');
+const user = document.getElementById('user');
+const session = document.getElementById('session');
+
+
+function add(role, text){
+const d = document.createElement('div');
+d.className = 'msg';
+d.innerHTML = `<span class="role">${role}:</span> ${text}`;
+log.appendChild(d); log.scrollTop = log.scrollHeight;
+}
+
+
+document.getElementById('send').onclick = async () => {
+const message = input.value.trim();
+if(!message) return;
+add('You', message);
+input.value = '';
+const res = await fetch('/api/chat', {
+method: 'POST', headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ user_id: user.value, session_id: session.value, message })
+});
+const data = await res.json();
+add('Assistant', data.reply || '(no reply)');
+console.log('Used memory:', data.used);
+};
+</script>
+</body>
+</html>
